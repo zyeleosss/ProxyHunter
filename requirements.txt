@@ -1,0 +1,4 @@
+flask
+aiohttp[speedups]
+aiosocks
+uvloop

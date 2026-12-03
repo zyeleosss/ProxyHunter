@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProxyHunter · auto</title>
+<style>
+:root{--bg:#000;--card:#111113;--fill:#1c1c1f;--bd:#2a2a2e;--tx:#f5f5f7;--mu:#8e8e93;
+--ac:#ff2d2d;--ok:#30d158;--er:#ff453a;--wa:#ff9f0a;--bl:#0a84ff;--r:18px;
+--mono:ui-monospace,"SF Mono","Space Mono",Menlo,Consolas,monospace;
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro","Inter","Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 var(--sans);
+background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.2px);
+background-size:20px 20px;background-attachment:fixed;padding-bottom:40px}
+header{padding:14px 18px 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-family:var(--mono);font-size:18px;font-weight:700;letter-spacing:-.04em;
+margin:0;display:flex;align-items:center;gap:8px}
+h1::before{content:"";width:11px;height:11px;border-radius:50%;
+background:var(--ac);box-shadow:0 0 12px var(--ac)}
+h1 span{color:var(--ac)}
+#live{margin-left:auto;font-family:var(--mono);font-size:12px;padding:6px 12px;
+border:1px solid var(--bd);border-radius:999px;color:var(--mu)}
+#live.on{color:var(--ok);border-color:var(--ok)}
+main{max-width:1100px;margin:0 auto;padding:8px 14px}
+.hero{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);
+padding:18px;margin-bottom:12px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-20px;top:-20px;width:160px;height:160px;
+background:radial-gradient(var(--ac) 1.3px,transparent 1.7px) 0 0/10px 10px;
+opacity:.5;mask:radial-gradient(circle,#000,transparent 70%);
+-webkit-mask:radial-gradient(circle,#000,transparent 70%)}
+.phase{font-family:var(--mono);font-size:26px;font-weight:700;letter-spacing:-.03em;margin-bottom:4px}
+.sub{color:var(--mu);font-family:var(--mono);font-size:12.5px;margin-bottom:12px}
+.bar{height:10px;background:var(--fill);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;width:0;
+background:repeating-linear-gradient(90deg,var(--ac) 0 4px,transparent 4px 7px);
+transition:width .3s}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+margin-bottom:12px}
+.t{background:var(--fill);border-radius:14px;padding:14px}
+.t b{font-family:var(--mono);font-size:24px;font-weight:800;display:block;line-height:1.15}
+.t small{color:var(--mu);font-family:var(--mono);font-size:11px}
+.t.fast b{color:var(--ok)}
+.t.normal b{color:var(--wa)}
+.t.err b{color:var(--er)}
+.dl-row{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-bottom:12px}
+@media(max-width:640px){.dl-row{grid-template-columns:1fr}}
+.dl{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);
+padding:18px;text-decoration:none;color:inherit;display:block;transition:border-color .15s}
+.dl:hover{border-color:var(--ac)}
+.dl h2{margin:0 0 6px;font-size:16px;font-family:var(--mono);letter-spacing:-.02em}
+.dl .meta{color:var(--mu);font-size:12px;font-family:var(--mono);margin-bottom:10px}
+.dl .btn{display:inline-block;padding:10px 20px;border-radius:999px;
+background:var(--tx);color:var(--bg);font-weight:700;font-size:13px}
+.dl.fast .btn{background:var(--ok);color:#00130a}
+.dl.normal .btn{background:var(--wa);color:#1a0f00}
+.section{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);
+padding:14px;margin-bottom:12px}
+.section h3{margin:0 0 10px;font-size:14px;font-family:var(--mono);color:var(--mu)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;font-family:var(--mono)}
+th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:left}
+th{color:var(--mu);font-weight:500}
+tbody tr:hover td{background:var(--fill)}
+.pill{padding:2px 10px;border-radius:999px;background:var(--fill);
+font-size:11px;font-weight:600}
+.pill.http{color:#0a84ff}.pill.https{color:#30d158}
+.pill.socks4{color:#ff9f0a}.pill.socks5{color:#bf5af2}
+.ctr{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;background:var(--fill);color:var(--tx);border:1px solid transparent;
+border-radius:999px;padding:9px 18px;font-weight:600;cursor:pointer}
+button:hover{filter:brightness(1.2)}
+button.pri{background:var(--ok);color:#00130a}
+button.dang{background:rgba(255,69,58,.16);color:var(--er)}
+.up{color:var(--mu);font-size:12px;font-family:var(--mono)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Proxy<span>Hunter</span></h1>
+  <span id="live">connecting…</span>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="phase" id="phase">idle</div>
+    <div class="sub" id="sub">waiting for auto loop…</div>
+    <div class="bar"><i id="pb"></i></div>
+    <div class="ctr">
+      <button id="stopBtn" class="dang">⏹ Stop auto</button>
+      <button id="startBtn" class="pri">▶ Start auto</button>
+      <button id="recheckBtn">🔄 Recheck all</button>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div class="t"><b id="cycle">0</b><small>cycle</small></div>
+    <div class="t fast"><b id="fast">0</b><small>fast (1–200ms)</small></div>
+    <div class="t normal"><b id="normal">0</b><small>normal (300–600ms)</small></div>
+    <div class="t"><b id="total">0</b><small>total saved</small></div>
+    <div class="t"><b id="avg">0</b><small>avg latency ms</small></div>
+    <div class="t"><b id="uptime">0m</b><small>uptime</small></div>
+  </div>
+
+  <div class="dl-row">
+    <a class="dl fast" href="/download/proxies.txt" download>
+      <h2>⬇ proxies.txt</h2>
+      <div class="meta"><span id="fastcount">0</span> proxies · <span id="fastsize">0</span> B</div>
+      <span class="btn">Download fast</span>
+    </a>
+    <a class="dl normal" href="/download/normalproxy.txt" download>
+      <h2>⬇ normalproxy.txt</h2>
+      <div class="meta"><span id="normalcount">0</span> proxies · <span id="normalsize">0</span> B</div>
+      <span class="btn">Download normal</span>
+    </a>
+  </div>
+
+  <div class="section">
+    <h3>Fastest 10 (live preview)</h3>
+    <table><thead><tr><th>IP</th><th>Port</th><th>Type</th><th>Latency</th></tr></thead>
+    <tbody id="ftop"><tr><td colspan="4" class="up">loading…</td></tr></tbody></table>
+  </div>
+
+  <div class="section">
+    <h3>Normal 300–600ms (live preview)</h3>
+    <table><thead><tr><th>IP</th><th>Port</th><th>Type</th><th>Latency</th></tr></thead>
+    <tbody id="ntop"><tr><td colspan="4" class="up">loading…</td></tr></tbody></table>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmtBytes = n => n<1024 ? n+' B' : n<1048576 ? (n/1024).toFixed(1)+' KB' : (n/1048576).toFixed(2)+' MB';
+const fmtUp = s => s<60 ? s+'s' : s<3600 ? Math.floor(s/60)+'m'+(s%60)+'s' : Math.floor(s/3600)+'h'+Math.floor((s%3600)/60)+'m';
+
+async function tick(){
+  try {
+    const d = await (await fetch('/api/status')).json();
+
+    $('#cycle').textContent  = d.cycle;
+    $('#fast').textContent   = d.fast_count;
+    $('#normal').textContent = d.normal_count;
+    $('#total').textContent  = d.total_saved;
+    $('#avg').textContent    = d.avg_latency;
+    $('#uptime').textContent = fmtUp(d.uptime_sec);
+
+    $('#fastcount').textContent   = d.fast_count;
+    $('#normalcount').textContent = d.normal_count;
+    $('#fastsize').textContent    = fmtBytes(d.fast_bytes);
+    $('#normalsize').textContent  = fmtBytes(d.normal_bytes);
+
+    $('#live').textContent = d.auto ? '● auto' : '○ stopped';
+    $('#live').classList.toggle('on', d.auto);
+
+    let phaseTxt = d.phase, pct = 0;
+    if (d.phase === 'scrape') {
+      phaseTxt = 'Scraping sources…';
+      pct = d.scrape_total ? (d.scrape_done / d.scrape_total * 100) : 0;
+    } else if (d.phase === 'check') {
+      phaseTxt = 'Checking proxies…';
+      pct = d.check_total ? (d.check_done / d.check_total * 100) : 0;
+    } else if (d.phase === 'sleep') {
+      phaseTxt = 'Sleeping (auto)';
+      pct = 100;
+    } else if (d.phase === 'stopped') {
+      phaseTxt = 'Auto stopped';
+    } else if (d.phase === 'error') {
+      phaseTxt = 'Error';
+    } else {
+      phaseTxt = 'Idle';
+    }
+    $('#phase').textContent = phaseTxt;
+    $('#sub').textContent   = d.last_msg || '';
+    $('#pb').style.width    = pct + '%';
+
+    const p = await (await fetch('/api/preview')).json();
+    $('#ftop').innerHTML = p.fast.length
+      ? p.fast.slice(0,10).map(r => `<tr><td>${r.ip}</td><td>${r.port}</td>
+          <td><span class="pill ${r.type}">${r.type}</span></td><td>${r.latency} ms</td></tr>`).join('')
+      : '<tr><td colspan="4" class="up">none yet</td></tr>';
+    $('#ntop').innerHTML = p.normal.length
+      ? p.normal.slice(0,10).map(r => `<tr><td>${r.ip}</td><td>${r.port}</td>
+          <td><span class="pill ${r.type}">${r.type}</span></td><td>${r.latency} ms</td></tr>`).join('')
+      : '<tr><td colspan="4" class="up">none yet</td></tr>';
+  } catch(e) {
+    $('#live').textContent = '○ offline';
+    $('#live').classList.remove('on');
+  }
+}
+
+$('#stopBtn').onclick  = () => fetch('/api/stop',  {method:'POST'});
+$('#startBtn').onclick = () => fetch('/api/start', {method:'POST'});
+$('#recheckBtn').onclick = () => fetch('/api/recheck', {method:'POST'});
+
+tick();
+setInterval(tick, 2000);
+</script>
+</body>
+</html>
